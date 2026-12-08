@@ -840,3 +840,61 @@ npm run build            → 34 route
 Đặc biệt: bài quiz HSK1 nay sinh đủ 5 dạng câu hỏi (fill · listen · meaning · order · translate)
 thay vì 4 dạng như trước — nhờ ngân hàng câu mẫu phong phú hơn.
 ```
+
+---
+
+## 19. Bản build tĩnh để đưa lên link web
+
+Yêu cầu: ứng dụng phải chạy được bằng **một đường link**, không cần máy chủ riêng và không cần API key. Đây là bản build tĩnh (static export) của Next.js.
+
+### 19.1. Vì sao không dùng thẳng `next build`
+
+Next.js mặc định cần một máy chủ Node để phục vụ trang **và** các API route (`/api/tts`, `/api/roleplay`, `/api/transcribe`, `/api/pronounce`). Host tĩnh (CDN, GitHub Pages, Netlify…) chỉ phục vụ file ⇒ phải xuất HTML/JS/CSS tĩnh.
+
+| | Bản máy chủ (mặc định) | Bản tĩnh (`npm run build:static`) |
+|---|---|---|
+| Lệnh | `npm run build` + `npm start` | `npm run build:static` → thư mục `out/` |
+| Máy chủ | Cần Node server | **Không** — chỉ file tĩnh |
+| TTS phát âm | TTS máy chủ (OpenAI/Azure) → fallback Web Speech | **Web Speech API** |
+| Nhận dạng giọng nói | Whisper/Azure → fallback Web Audio | **Web Audio API** |
+| AI roleplay | Cần `OPENAI_API_KEY` | Tự ẩn nút AI, dùng kịch bản có sẵn |
+| Dùng để | Chạy nội bộ / có key | **Link web chia sẻ cho người học** |
+
+### 19.2. Cách làm
+
+`scripts/build-static.mjs` tạo một bản sao tạm của dự án, **xoá thư mục `src/app/api`** (vì bản tĩnh không có máy chủ), rồi chạy `next build` với `NEXT_OUTPUT=export`. Kết quả nằm trong `out/`.
+
+Mấu chốt để bản tĩnh không sinh lỗi console:
+
+| Việc | Cách làm |
+|---|---|
+| Biết trước là không có máy chủ | `NEXT_PUBLIC_STATIC_ONLY=1` khi build → client bỏ qua việc gọi `/api/*` (không còn 404 trong console) |
+| Service worker không chặn API | SW sinh theo chế độ build: `STATIC_ONLY = true` → trả `{"available":false}` cho `/api/*` |
+| Đường dẫn đúng kiểu host tĩnh | `trailingSlash: true` → `/chat/` thành `/chat/index.html` |
+| Manifest xuất tĩnh được | Thêm `export const dynamic = "force-static"` trong `src/app/manifest.ts` |
+| Offline vẫn chạy | SW thử lần lượt `/chat`, `/chat/`, `/` khi không có mạng |
+
+### 19.3. Kiểm chứng bản tĩnh
+
+Thêm `scripts/serve-static.mjs` — máy chủ tĩnh tối giản (đúng MIME type, `/tên/` → `index.html`, 404.html) để chạy thử như host thật.
+
+```bash
+npm run build:static
+node scripts/serve-static.mjs 4180     # http://127.0.0.1:4180
+```
+
+Kết quả chạy E2E trên bản tĩnh:
+
+```
+e2e-sweep (10 trang)        → 0 lỗi console, 0 lỗi trang, 0 HTTP ≥ 400
+e2e-interact (quiz 4 dạng)  → xanh
+e2e-offline (tắt mạng)      → 6/6 trang vẫn hiện đủ nội dung
+e2e-pwa                     → SW active, precache 42 mục, shell đủ
+e2e-a11y                    → 24 phần tử Tab, 0 lỗi
+e2e-voice-chat (+ mobile)   → xanh
+```
+
+### 19.4. Git
+
+Dự án nay đã có lịch sử git (`git init` + commit đầu tiên, 134 file được theo dõi) để có thể triển khai tiếp bằng Vercel/Netlify hoặc CI mà không sợ mất thay đổi.
+```

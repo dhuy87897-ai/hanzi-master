@@ -54,6 +54,19 @@ npm run data:validate  # kiểm tra chất lượng dữ liệu HSK
 > nạp sẵn toàn bộ file tĩnh của bản build vào cache và đánh dấu cache theo build id —
 > nhờ vậy app chạy được offline và không bao giờ dùng chunk cũ.
 
+### Bản web tĩnh (để đưa lên link chia sẻ)
+
+Không cần máy chủ, không cần API key — xuất ra thư mục `out/` rồi đẩy lên bất kỳ host tĩnh nào (CDN, Netlify, GitHub Pages…):
+
+`@bash
+npm run build:static          # -> out/  (HTML + JS + CSS + service worker)
+node scripts/serve-static.mjs 4180   # xem thử tại http://127.0.0.1:4180
+`@
+
+Trong bản tĩnh, mọi thứ chạy trên trình duyệt: **Web Speech API** (đọc chữ Trung + nhận dạng giọng nói) và **Web Audio API** (đo cao độ, chấm thanh điệu). Hai tính năng phụ cần máy chủ (AI roleplay, TTS máy chủ) sẽ tự ẩn và chuyển về phương án trong trình duyệt.
+
+> Muốn bản có API thật (AI roleplay + Whisper + TTS máy chủ)? Chạy `npm run build` + `npm start` như bình thường và deploy Next.js lên Vercel.
+
 ### Kiểm thử E2E (Playwright + Chromium)
 
 `@bash
@@ -194,6 +207,7 @@ Tổng: 734 từ · 121 câu · 40 điểm ngữ pháp · 17 kịch bản
 | 3 | Module nhận diện giọng nói & phát âm (YIN · DTW · 4 thanh điệu · ASR · TTS) | ✅ |
 | 4 | Giao diện hoàn chỉnh (flashcard SRS, bài tập, roleplay có mic, biểu đồ thanh điệu) | ✅ |
 | 5 | Mở rộng dữ liệu: 121 câu nghe · 17 kịch bản (đủ 10 chủ đề) · 40 điểm ngữ pháp + validator kiểm tra chất lượng nội dung | ✅ |
+| 6 | Bản build tĩnh (`npm run build:static`) để đưa lên link web, không cần máy chủ / API key | ✅ |
 
 ---
 
