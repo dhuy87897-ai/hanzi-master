@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Font tieng Viet / Latin: dung font he thong de khong can tai ve */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  /* Font tieng Trung: uu tien font he thong co san truoc khi tai tu web */
+  --font-hanzi: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", serif;
+  --brand: #0d9279;
+  --brand-soft: #eefdf7;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(27, 182, 149, 0.10), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(240, 169, 21, 0.08), transparent 55%),
+    #f6f7f9;
+  color: #1d2532;
+  min-height: 100dvh;
+}
+
+/* Lop nen mo cho cac trang con (du dung bo cuc dung chung) */
+.app-bg {
+  background: transparent;
+}
+
+/* The Hán tu: dung font rieng + khoang cach chu de cho de doc */
+.hanzi {
+  font-family: var(--font-hanzi);
+  letter-spacing: 0.02em;
+}
+
+.pinyin {
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum";
+}
+
+/* Thanh cuon gon cho khung chat */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(85, 100, 120, 0.25) transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(85, 100, 120, 0.25);
+  border-radius: 999px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Hien thi / an pinyin va nghia */
+.hidden-hint {
+  filter: blur(5px);
+  opacity: 0.55;
+  user-select: none;
+  transition: filter 0.18s ease, opacity 0.18s ease;
+}
+.hidden-hint.revealed {
+  filter: none;
+  opacity: 1;
+  user-select: auto;
+}
+
+/* Vong tron ghi am */
+.recording-ring {
+  box-shadow: 0 0 0 0 rgba(224, 71, 79, 0.45);
+  animation: recordPulse 1.6s ease-out infinite;
+}
+@keyframes recordPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(224, 71, 79, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 22px rgba(224, 71, 79, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(224, 71, 79, 0);
+  }
+}
+
+/* Vach ghi am trong panel trang diem */
+.syllable-cell {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.syllable-cell:hover {
+  transform: translateY(-2px);
+}
+
+/* An toan khu vuc (safe area) tren iPhone */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Nguoi dung yeu cau giam chuyen dong -> tat animation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
