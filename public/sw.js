@@ -13,7 +13,7 @@
  * Chi nen sua file nay.
  */
 
-const BUILD_ID = "9b31a454d694";
+const BUILD_ID = "d76779b9dae3";
 const CACHE = "hanzi-master-" + BUILD_ID;
 
 /** true o ban build tinh: khong co may chu, cac duong dan /api/ duoc tra ve "khong co". */
@@ -32,6 +32,8 @@ const SHELL = [
 
 /** File tinh duoc nap san - sinh tu .next/static. */
 const PRECACHE = [
+  "/_next/static/X_jTwHGywc90TStTtmrgX/_buildManifest.js",
+  "/_next/static/X_jTwHGywc90TStTtmrgX/_ssgManifest.js",
   "/_next/static/chunks/213-c9433bfa6b812761.js",
   "/_next/static/chunks/255-73938ce8a8eac1ad.js",
   "/_next/static/chunks/425-0d0ca5d5ffddbacb.js",
@@ -73,8 +75,6 @@ const PRECACHE = [
   "/_next/static/chunks/polyfills-42372ed130431b0a.js",
   "/_next/static/chunks/webpack-2eb758dea75faf50.js",
   "/_next/static/css/a9c4083d03a1895e.css",
-  "/_next/static/rIHYkxBLcMRg0J9RT-zpx/_buildManifest.js",
-  "/_next/static/rIHYkxBLcMRg0J9RT-zpx/_ssgManifest.js",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png"

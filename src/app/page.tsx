@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { Surface, SectionTitle, StatTile } from "@/components/ui/Surface";
-import { getLevelStats } from "@/core/data";
+import { allScenarios, getLevelStats } from "@/core/data";
 
 const QUICK_LINKS = [
   {
@@ -65,7 +65,7 @@ export default function HomePage() {
       <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile label="Từ vựng" value={totalWords} tone="brand" />
         <StatTile label="Câu mẫu" value={totalSentences} />
-        <StatTile label="Kịch bản" value={11} />
+        <StatTile label="Kịch bản" value={allScenarios.length} />
         <StatTile label="Cấp HSK" value={4} />
       </div>
 
