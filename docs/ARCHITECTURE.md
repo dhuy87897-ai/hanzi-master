@@ -898,3 +898,73 @@ e2e-voice-chat (+ mobile)   → xanh
 
 Dự án nay đã có lịch sử git (`git init` + commit đầu tiên, 134 file được theo dõi) để có thể triển khai tiếp bằng Vercel/Netlify hoặc CI mà không sợ mất thay đổi.
 ```
+
+---
+
+## 20. Tài khoản và đồng bộ tiến độ qua tài khoản
+
+### 20.1. Vấn đề cần giải
+
+Trước đây tiến độ chỉ nằm trong `localStorage` của từng trình duyệt: xoá bộ nhớ là mất sạch, đổi máy là mất, xem trên điện thoại rồi sang máy tính thì phải học lại từ đầu.
+
+Nay đã có tài khoản: đăng nhập bằng email + mật khẩu, tiến độ được lưu trên máy chủ và **tự gộp** giữa các thiết bị.
+
+### 20.2. Kiến trúc
+
+| Phần | Công nghệ | Ghi chú |
+|---|---|---|
+| Cơ sở dữ liệu | SQLite nhúng (`better-sqlite3`) | File `./data/app.db`, không cần dịch vụ ngoài; đổi đường dẫn bằng `DATABASE_PATH` |
+| Mật khẩu | `scrypt` của `node:crypto` | Không cần thư viện ngoài, không lưu mật khẩu gốc |
+| Phiên | Cookie `httpOnly` + `SameSite=Lax` | Token 32 byte, hạn 30 ngày |
+| API | 4 route xác thực + 1 route đồng bộ | `/api/auth/{signup,login,logout,me}` và `/api/sync` |
+| Gộp dữ liệu | `src/core/sync/merge.ts` | Hàm thuần dùng chung cho cả client và server, có unit test |
+
+Bảng trong SQLite: `users`, `sessions`, `progress`.
+
+### 20.3. Nguyên tắc gộp — không bao giờ mất tiến độ
+
+Khi hai thiết bị cùng học (kể cả khi một máy đang offline), dữ liệu được **gộp** chứ không ghi đè:
+
+| Nhóm trường | Cách gộp |
+|---|---|
+| XP, tổng phút, số lần luyện, số phiên hội thoại | lấy giá trị **lớn hơn** |
+| Từ đã học, từ đã lưu | **hợp nhất** (không trùng) |
+| Chuỗi ngày | lấy ngày **mới nhất** |
+| Thẻ SRS | lấy thẻ đã **review nhiều hơn**, hoà thì lấy lịch đến gần hơn |
+| Điểm phát âm | lấy danh sách **dài hơn** (không nối hai bên để tránh trùng) |
+
+Phía máy chủ cũng gộp khi ghi, nên đẩy một bản cũ lên không làm mất dữ liệu mới hơn.
+
+### 20.4. Ba lỗi thật phát hiện khi kiểm thử tính năng này
+
+| Lỗi | Nguyên nhân | Sửa |
+|---|---|---|
+| Cookie phiên không được giữ khi chạy HTTP local | Cookie đặt `Secure` cứng theo `NODE_ENV=production` → trình duyệt loại bỏ | Chỉ đặt `Secure` khi request thực sự qua HTTPS (`isSecure()`) |
+| Trang đọc **dữ liệu cũ** sau khi vừa đồng bộ | **Service worker cache luôn cả `/api/*`** → lần GET sau trả bản cache cũ | SW bỏ qua `/api/` hoàn toàn (bản tĩnh trả `{"available":false}`) |
+| Máy mới đăng nhập không có tiến độ | Điều kiện áp dụng dữ liệu so với bản *máy chủ* nên khi máy chủ có dữ liệu mà máy cục bộ trống thì bỏ qua | So với bản **cục bộ** (thu chung nhận) |
+
+Ngoài ra `/api/auth/me` trả `200` kèm `user: null` thay vì `401` để trình duyệt không báo lỗi console khi người dùng chưa đăng nhập.
+
+### 20.5. Giao diện
+
+- Trang mới `/account`: đăng ký / đăng nhập, thông tin tài khoản, trạng thái đồng bộ, nút **Đồng bộ ngay** và **Đăng xuất**.
+- Thanh bên (desktop) hiện email tài khoản; đầu trang (mobile) có nút tài khoản — không phá thanh tab 5 mục.
+- Tự đồng bộ: kiểm tra phiên khi mở app, đẩy tiến độ lên máy chủ sau 4 giây ngừng thay đổi.
+- Trong **bản tĩnh** (không máy chủ) trang `/account` hiển thị hướng dẫn thay vì form, và mọi lời gọi API được bỏ qua.
+
+### 20.6. Kiểm chứng
+
+`scripts/e2e-account.py` mô phỏng hai thiết bị: đăng ký → học 1 từ + lưu 1 từ → đợi đồng bộ → **đăng nhập lại ở trình duyệt khác** → kiểm tra tiến độ được khôi phục, và kiểm tra sai mật khẩu bị từ chối.
+
+```
+Đăng ký thành công          OK
+Tiến độ lưu cục bộ          OK  (xp=5, learned=1, saved=1)
+Máy chủ nhận tiến độ        OK  (xp=5, learned=1, saved=1)
+Đăng nhập lại được         OK
+Tiến độ khôi phục trên máy mới  OK  (xp=5, learned=1, saved=1)
+Sai mật khẩu bị từ chối     OK
+Không có lỗi trang          OK
+```
+
+`scripts/e2e-account-ui.py` kiểm tra **giao diện** trang `/account` ở cả hai chế độ: bản máy chủ phải có form đăng ký / đăng nhập và đăng ký được từ trình duyệt; bản tĩnh phải **không** có ô mật khẩu mà hiện hướng dẫn chạy máy chủ.
+```

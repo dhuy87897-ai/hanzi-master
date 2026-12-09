@@ -12,6 +12,8 @@ const isExport = process.env.NEXT_OUTPUT === "export";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // better-sqlite3 la module native: phai de Next khong dong goi vao bundle.
+  serverExternalPackages: ["better-sqlite3"],
   experimental: {
     // Ghi am + phan tich cao do chay hoan toan tren client nen khong can server action lon.
     serverActions: { bodySizeLimit: "4mb" },

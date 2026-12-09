@@ -10,10 +10,13 @@ import {
   Flame,
   Star,
   Bookmark,
+  UserCircle,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useProgressStore } from "@/core/store/progress";
+import { useAccountStore } from "@/core/store/account";
+import { SyncManager } from "@/components/layout/SyncManager";
 
 /** Cac muc dieu huong chinh cua ung dung. */
 const NAV_ITEMS = [
@@ -36,6 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const streak = useProgressStore((s) => s.streak);
   const xp = useProgressStore((s) => s.xp);
+  const accountUser = useAccountStore((s) => s.user);
 
   return (
     <div className="min-h-dvh lg:flex">
@@ -87,6 +91,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="font-semibold text-ink-900">{xp}</span>
           </div>
         </div>
+
+        {/* Lien ket tai khoan (desktop) */}
+        <Link
+          href="/account"
+          className={cn(
+            "mx-3 mb-4 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+            isActive(pathname, "/account")
+              ? "bg-brand-50 text-brand-700"
+              : "text-ink-500 hover:bg-ink-50 hover:text-ink-900",
+          )}
+        >
+          <UserCircle className="h-[18px] w-[18px]" />
+          <span className="min-w-0 flex-1 truncate">
+            {accountUser ? accountUser.email : "Tài khoản"}
+          </span>
+        </Link>
       </aside>
 
       {/* ---- Vung noi dung ---- */}
@@ -106,10 +126,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="inline-flex items-center gap-1 font-medium text-ink-600">
               <Star className="h-4 w-4 text-brand-500" /> {xp}
             </span>
+            <Link
+              href="/account"
+              aria-label="Tài khoản"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-50 hover:text-brand-600"
+            >
+              <UserCircle className="h-5 w-5" />
+            </Link>
           </div>
         </header>
 
         <main className="min-w-0 flex-1 pb-24 lg:pb-0">{children}</main>
+
+        {/* Dong bo tien do qua tai khoan (khong render gi) */}
+        <SyncManager />
 
         {/* Thanh tab duoi (mobile) */}
         <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-100 bg-white/95 pb-safe backdrop-blur lg:hidden">

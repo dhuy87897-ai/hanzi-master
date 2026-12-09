@@ -20,6 +20,7 @@ PAGES = [
     ("so tu vung", "/notebook"),
     ("phong lab", "/pronounce"),
     ("tien do", "/progress"),
+    ("tai khoan", "/account"),
 ]
 
 

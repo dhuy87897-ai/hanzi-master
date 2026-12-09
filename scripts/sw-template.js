@@ -58,14 +58,18 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // 0. Ban tinh: khong co may chu -> tra "khong co san dich vu" cho cac duong dan /api/.
-  if (STATIC_ONLY && url.pathname.startsWith("/api/")) {
-    event.respondWith(
-      new Response(JSON.stringify({ available: false }), {
-        status: 200,
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-      }),
-    );
+  // 0. API: TUYET DOI khong cache. Neu cache, trang se doc du lieu cu
+  //    (vi du phien dang nhap cu, tien do cu) va hien ra sai.
+  if (url.pathname.startsWith("/api/")) {
+    if (STATIC_ONLY) {
+      event.respondWith(
+        new Response(JSON.stringify({ available: false }), {
+          status: 200,
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+        }),
+      );
+    }
+    // Ban co may chu: de request di thang ra mang, khong luu vao cache.
     return;
   }
 

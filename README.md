@@ -14,6 +14,7 @@ Giao diện tiếng Việt, chạy mượt trên web lẫn điện thoại, ho�
 | 🗣️ **Luyện giao tiếp theo tình huống** | 17 kịch bản đời sống phủ đủ 10 chủ đề (gặp gỡ, chợ, nhà hàng, hỏi đường, khách sạn, khám bệnh, gia đình, học tập, điện thoại, đặt đồ ăn, chuyển nhà, mua thuốc, họp phòng ban, đi lịch, phỏng vấn, đàm phán, khiếu nại). Có gợi ý trả lời mẫu và giải thích ngữ pháp/từ vựng inline trong chat. |
 | 🤖 **AI roleplay (tu chọn)** | Khi cấu hình khoá API, nhân viên AI đóng vai theo tình huống và trả lời linh hoạt theo câu người học nói (chữ hoặc giọng nói), kèm pinyin, nghĩa và góp ý. Không có khoá → tự dùng kịch bản có sẵn. |
 | 📚 **Ôn thi HSK 1–4** | 734 từ vựng · 121 câu mẫu · 40 điểm ngữ pháp. Duyệt từ theo cấp, lọc/tìm kiếm, bật–tắt pinyin & nghĩa, **flashcard SRS** và **bài tập trắc nghiệm** (nghĩa / nghe / điền từ / xếp câu / dịch). |
+| 👤 **Tài khoản & đồng bộ** | Đăng ký bằng email + mật khẩu, tiến độ lưu trên máy chủ và **tự gộp giữa các thiết bị** — học trên điện thoại rồi mở máy tính vẫn giữ nguyên. Dữ liệu SQLite nhúng, mật khẩu băm bằng scrypt, không cần dịch vụ ngoài. Cần bản có máy chủ (`npm start`). |
 | ⭐ **Sổ từ vựng** | Bấm ★ để lưu từ cần ôn, rồi luyện lại bằng thẻ ghi nhớ trong `/notebook`. Kết quả đánh giá được đẩy thẳng vào lịch SRS. |
 | 🔁 **Lặp lại ngắt quãng (SRS)** | Thuật toán SM-2 biến thể (4 mức đánh giá, ease factor, khoảng cách 1→3→7→14→30 ngày) + phiên flashcard tương tác. |
 | 🎤 **Phát âm & thanh điệu** | Ghi âm zh-CN → YIN trích F0 → tách âm tiết (tự tách pinyin kiểu từ điển như `wǒmen` thành từng âm tiết) → đo 4 thanh điệu + thanh nhẹ → căn chỉnh 1-1 với câu chuẩn → chấm điểm từng chữ, vẽ đường cong cao độ, sinh gợi ý sửa bằng tiếng Việt. |
@@ -63,7 +64,7 @@ npm run build:static          # -> out/  (HTML + JS + CSS + service worker)
 node scripts/serve-static.mjs 4180   # xem thử tại http://127.0.0.1:4180
 `@
 
-Trong bản tĩnh, mọi thứ chạy trên trình duyệt: **Web Speech API** (đọc chữ Trung + nhận dạng giọng nói) và **Web Audio API** (đo cao độ, chấm thanh điệu). Hai tính năng phụ cần máy chủ (AI roleplay, TTS máy chủ) sẽ tự ẩn và chuyển về phương án trong trình duyệt.
+Trong bản tĩnh, mọi thứ chạy trên trình duyệt: **Web Speech API** (đọc chữ Trung + nhận dạng giọng nói) và **Web Audio API** (đo cao độ, chấm thanh điệu). Hai tính năng phụ cần máy chủ (AI roleplay, TTS máy chủ) sẽ tự ẩn và chuyển về phương án trong trình duyệt; tính năng **tài khoản / đồng bộ tiến độ** cũng hiện thông báo hướng dẫn thay vì form đăng nhập.
 
 > Muốn bản có API thật (AI roleplay + Whisper + TTS máy chủ)? Chạy `npm run build` + `npm start` như bình thường và deploy Next.js lên Vercel.
 
@@ -86,6 +87,8 @@ python3 scripts/e2e-quiz-quality.py      # sinh câu hỏi HSK2 và kiểm tra c
 python3 scripts/e2e-click-all.py         # bấm mọi nút trên 13 trang, bắt lỗi console
 python3 scripts/e2e-edge-routes.py       # route sai, tìm kiếm biên, trang rỗng
 python3 scripts/e2e-offline.py           # tắt mạng thật rồi tải lại từng trang
+python3 scripts/e2e-account.py           # đăng ký → học → đồng bộ → đăng nhập máy khác
+python3 scripts/e2e-account-ui.py        # trang /account: form (máy chủ) vs hướng dẫn (bản tĩnh)
 
 # AI roleplay không cần khoá thật: mock server OpenAI-compatible
 node scripts/mock-llm.js &
@@ -208,6 +211,7 @@ Tổng: 734 từ · 121 câu · 40 điểm ngữ pháp · 17 kịch bản
 | 4 | Giao diện hoàn chỉnh (flashcard SRS, bài tập, roleplay có mic, biểu đồ thanh điệu) | ✅ |
 | 5 | Mở rộng dữ liệu: 121 câu nghe · 17 kịch bản (đủ 10 chủ đề) · 40 điểm ngữ pháp + validator kiểm tra chất lượng nội dung | ✅ |
 | 6 | Bản build tĩnh (`npm run build:static`) để đưa lên link web, không cần máy chủ / API key | ✅ |
+| 7 | Tài khoản + đồng bộ tiến độ qua tài khoản (SQLite, scrypt, gộp không mất dữ liệu) | ✅ |
 
 ---
 
