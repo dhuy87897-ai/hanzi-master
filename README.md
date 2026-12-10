@@ -5,7 +5,8 @@ Giao diện tiếng Việt, chạy mượt trên web lẫn điện thoại, ho�
 
 > **Trạng thái:** đã hoàn tất cả **4 phần** — kiến trúc, dữ liệu HSK 1–4, module nhận diện giọng nói & phát âm, và giao diện hoàn chỉnh.
 >
-> 🔗 **Bản web:** https://7y2jp9scb2ak3.space.mcode.io — bản tĩnh, chạy được ngay trên trình duyệt, không cần API key.
+> 🔗 **Bản web:** https://7y2jp9scb2ak3.space.mcode.io (host CDN) hoặc https://dhuy87897-ai.github.io/hanzi-master/ (GitHub Pages) — bản tĩnh, chạy được ngay trên trình duyệt, không cần API key.
+> 📦 **Mã nguồn:** https://github.com/dhuy87897-ai/hanzi-master
 > Bản tĩnh có: ôn từ HSK 1–4 (có nút nghe đọc), 17 kịch bản luyện giao tiếp, phòng lab phát âm & chấm thanh điệu, sổ từ vựng, chạy offline.
 > Không có trong bản tĩnh (cần máy chủ): AI roleplay và đồng bộ tiến độ qua tài khoản.
 
@@ -35,7 +36,7 @@ Giao diện tiếng Việt, chạy mượt trên web lẫn điện thoại, ho�
 
 `@bash
 # 0. Lấy mã nguồn
-git clone https://github.com/<tai-khoan-cua-ban>/hanzi-master.git
+git clone https://github.com/dhuy87897-ai/hanzi-master.git
 cd hanzi-master
 
 # 1. Cài phụ thuộc
@@ -67,7 +68,7 @@ npm run data:validate  # kiểm tra chất lượng dữ liệu HSK
 
 ```bash
 # Token: github.com/settings/tokens -> Generate new token (classic) -> scope "repo"
-REPO_URL=https://github.com/<tai-khoan-cua-ban>/hanzi-master.git GITHUB_TOKEN=ghp_xxx \
+REPO_URL=https://github.com/dhuy87897-ai/hanzi-master.git GITHUB_TOKEN=ghp_xxx \
   bash scripts/publish-github.sh
 ```
 

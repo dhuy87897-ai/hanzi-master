@@ -13,7 +13,7 @@
  * Chi nen sua file nay.
  */
 
-const BUILD_ID = "2daff30ee29c";
+const BUILD_ID = "b2d1472387d2";
 const CACHE = "hanzi-master-" + BUILD_ID;
 
 /** true o ban build tinh: khong co may chu, cac duong dan /api/ duoc tra ve "khong co". */
@@ -58,7 +58,7 @@ const PRECACHE = [
   "/_next/static/chunks/app/hsk/[level]/page-90c301753c856c19.js",
   "/_next/static/chunks/app/hsk/[level]/quiz/page-a9e3db02b734c6d3.js",
   "/_next/static/chunks/app/hsk/page-1b9f0104987ed91d.js",
-  "/_next/static/chunks/app/layout-d91bcf199d1e9d8a.js",
+  "/_next/static/chunks/app/layout-98884a70386445a9.js",
   "/_next/static/chunks/app/manifest.webmanifest/route-a772ee0b0596071f.js",
   "/_next/static/chunks/app/not-found-1b9f0104987ed91d.js",
   "/_next/static/chunks/app/notebook/page-dd69a25b3413c698.js",
@@ -73,8 +73,8 @@ const PRECACHE = [
   "/_next/static/chunks/polyfills-42372ed130431b0a.js",
   "/_next/static/chunks/webpack-2eb758dea75faf50.js",
   "/_next/static/css/544520e50415ff5f.css",
-  "/_next/static/w99BQRIdh1vbouujKFsFa/_buildManifest.js",
-  "/_next/static/w99BQRIdh1vbouujKFsFa/_ssgManifest.js",
+  "/_next/static/vt-2hDciDoIKnRYtJgRjY/_buildManifest.js",
+  "/_next/static/vt-2hDciDoIKnRYtJgRjY/_ssgManifest.js",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png"
