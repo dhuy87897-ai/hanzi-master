@@ -4,6 +4,10 @@
 Giao diện tiếng Việt, chạy mượt trên web lẫn điện thoại, hoạt động offline.
 
 > **Trạng thái:** đã hoàn tất cả **4 phần** — kiến trúc, dữ liệu HSK 1–4, module nhận diện giọng nói & phát âm, và giao diện hoàn chỉnh.
+>
+> 🔗 **Bản web:** https://7y2jp9scb2ak3.space.mcode.io — bản tĩnh, chạy được ngay trên trình duyệt, không cần API key.
+> Bản tĩnh có: ôn từ HSK 1–4 (có nút nghe đọc), 17 kịch bản luyện giao tiếp, phòng lab phát âm & chấm thanh điệu, sổ từ vựng, chạy offline.
+> Không có trong bản tĩnh (cần máy chủ): AI roleplay và đồng bộ tiến độ qua tài khoản.
 
 ---
 
@@ -21,7 +25,7 @@ Giao diện tiếng Việt, chạy mượt trên web lẫn điện thoại, ho�
 | 📊 **Tiến độ** | Chuỗi ngày, XP, thời gian học, điểm phát âm trung bình, tỷ lệ hoàn thành theo từng cấp HSK. Lưu cục bộ (localStorage). |
 | 📱 **PWA** | Manifest + service worker: cài được lên home screen điện thoại, dùng được offline, tôn trọng `prefers-reduced-motion`. |
 | 🔊 **Phát âm chuẩn** | Nút “Nghe” dùng TTS máy chủ (OpenAI/Azure) khi có key, tự fallback về giọng sẵn có của trình duyệt. |
-| ✅ **Kiểm thử tự động** | 80 unit test cho lõi thuật toán (pinyin, tách âm tiết, thanh điệu, căn chỉnh, SM-2) và **chất lượng dữ liệu** + 11 bộ E2E Playwright (quét mọi trang, bấm mọi nút, thao tác, mobile, PWA, offline, a11y, AI, TTS). |
+| ✅ **Kiểm thử tự động** | 88 unit test cho lõi thuật toán (pinyin, tách âm tiết, thanh điệu, căn chỉnh, SM-2, gộp tiến độ) và **chất lượng dữ liệu** + 12 bộ E2E Playwright (quét mọi trang, bấm mọi nút, thao tác, mobile, PWA, offline, a11y, AI, TTS, tài khoản). |
 
 ---
 
@@ -30,6 +34,10 @@ Giao diện tiếng Việt, chạy mượt trên web lẫn điện thoại, ho�
 > Yêu cầu: **Node.js 20+**. Không cần API key để chạy toàn bộ tính năng hiện có.
 
 `@bash
+# 0. Lấy mã nguồn
+git clone https://github.com/<tai-khoan-cua-ban>/hanzi-master.git
+cd hanzi-master
+
 # 1. Cài phụ thuộc
 npm install
 
@@ -200,6 +208,10 @@ Tổng: 734 từ · 121 câu · 40 điểm ngữ pháp · 17 kịch bản
 |---|---|
 | ![404](docs/screenshots/13-not-found.png) | ![Mobile](docs/screenshots/04-mobile-home.png) |
 
+| Tài khoản & đồng bộ | Nghe đọc từ vựng |
+|---|---|
+| ![Tài khoản](docs/screenshots/14-account-signedin.png) | ![Nghe đọc](docs/screenshots/16-tts-wordlist.png) |
+
 ---
 
 ## 🗺️ Lộ trình
@@ -213,6 +225,7 @@ Tổng: 734 từ · 121 câu · 40 điểm ngữ pháp · 17 kịch bản
 | 5 | Mở rộng dữ liệu: 121 câu nghe · 17 kịch bản (đủ 10 chủ đề) · 40 điểm ngữ pháp + validator kiểm tra chất lượng nội dung | ✅ |
 | 6 | Bản build tĩnh (`npm run build:static`) để đưa lên link web, không cần máy chủ / API key | ✅ |
 | 7 | Tài khoản + đồng bộ tiến độ qua tài khoản (SQLite, scrypt, gộp không mất dữ liệu) | ✅ |
+| 8 | Nghe đọc từ vựng (nút loa trên thẻ từ, câu ví dụ và flashcard) | ✅ |
 
 ---
 
@@ -223,5 +236,7 @@ Next.js 15 · React 19 · TypeScript · Tailwind CSS · Zustand · Web Audio API
 ---
 
 ## 📄 Giấy phép
+
+Mã nguồn phát hành theo giấy phép **MIT** — xem tệp LICENSE ở thư mục gốc.
 
 Dữ liệu mẫu do dự án tự biên soạn phục vụ mục đích học tập. Khi mở rộng ra bộ từ vựng HSK chính thức, vui lòng kiểm tra điều khoản bản quyền của nguồn dữ liệu sử dụng.
