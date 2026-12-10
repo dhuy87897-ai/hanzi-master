@@ -63,6 +63,16 @@ npm run data:validate  # kiểm tra chất lượng dữ liệu HSK
 > nạp sẵn toàn bộ file tĩnh của bản build vào cache và đánh dấu cache theo build id —
 > nhờ vậy app chạy được offline và không bao giờ dùng chunk cũ.
 
+### Đẩy mã nguồn lên GitHub
+
+```bash
+# Token: github.com/settings/tokens -> Generate new token (classic) -> scope "repo"
+REPO_URL=https://github.com/<tai-khoan-cua-ban>/hanzi-master.git GITHUB_TOKEN=ghp_xxx \
+  bash scripts/publish-github.sh
+```
+
+> Token không được ghi vào `.git/config` — script dùng header xác thực cho đúng một lần push.
+
 ### Bản web tĩnh (để đưa lên link chia sẻ)
 
 Không cần máy chủ, không cần API key — xuất ra thư mục `out/` rồi đẩy lên bất kỳ host tĩnh nào (CDN, Netlify, GitHub Pages…):
