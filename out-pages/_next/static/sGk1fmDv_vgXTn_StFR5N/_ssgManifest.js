@@ -1,1 +1,0 @@
-self.__SSG_MANIFEST=new Set(["\u002Fchat\u002F[id]","\u002Fhsk\u002F[level]","\u002Fhsk\u002F[level]\u002Fflashcards","\u002Fhsk\u002F[level]\u002Fquiz"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()
