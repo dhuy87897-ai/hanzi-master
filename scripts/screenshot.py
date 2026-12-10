@@ -120,6 +120,17 @@ async def main():
             await page.wait_for_timeout(400)
         await shot(page, "12-notebook-review")
 
+        # 16 - danh sach tu vung voi nut loa (nghe doc)
+        await page.goto(BASE + "/hsk/1", wait_until="networkidle")
+        await page.wait_for_timeout(500)
+        # Chi chup khung nhin: danh sach 190 tu se ra anh rat dai.
+        await shot(page, "16-tts-wordlist", full=False)
+
+        # 17 - flashcard voi nut Nghe / Cham
+        await page.goto(BASE + "/hsk/1/flashcards", wait_until="networkidle")
+        await page.wait_for_timeout(500)
+        await shot(page, "17-tts-flashcard")
+
         # 13 - trang 404 tieng Viet
         await page.goto(BASE + "/khong-co-trang-nay", wait_until="networkidle")
         await page.wait_for_timeout(400)

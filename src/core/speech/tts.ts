@@ -16,6 +16,10 @@ export interface SpeakOptions {
   lang?: string;
   /** Giong duoc chon thu cong. */
   voice?: SpeechSynthesisVoice | null;
+  /** Goi khi bat dau phat (de giao dien danh dau nut loa). */
+  onStart?: () => void;
+  /** Goi khi phat xong, bi huy hoac loi (de giao dien tat danh dau). */
+  onEnd?: () => void;
 }
 
 /** Kiem tra trinh duyet ho tro SpeechSynthesis khong. */
@@ -62,12 +66,21 @@ export function speak(text: string, options: SpeakOptions = {}): boolean {
   const chosen = voice ?? pickChineseVoice(lang);
   if (chosen) utterance.voice = chosen;
 
+  // Thong bao trang thai phat cho giao dien (nut loa sang khi dang doc).
+  // "cancel()" o tren se lam onend cua phat truoc chay -> giao dien bo danh dau dung.
+  utterance.onstart = () => options.onStart?.();
+  utterance.onend = () => options.onEnd?.();
+  utterance.onerror = () => options.onEnd?.();
+
   window.speechSynthesis.speak(utterance);
   return true;
 }
 
 /** Audio dang phat tu may chu (TTS server). */
 let currentServerAudio: HTMLAudioElement | null = null;
+
+/** Callback ket thuc cua audio dang phat, de giao dien tat danh dau. */
+let currentServerOnEnd: (() => void) | null = null;
 
 /** Ket qua kiem tra may chu, giu lai trong phien de khong goi lai nhieu lan. */
 let serverTtsAvailable: boolean | null = null;
@@ -101,6 +114,8 @@ export function stopSpeaking(): void {
     currentServerAudio.pause();
     currentServerAudio.currentTime = 0;
     currentServerAudio = null;
+    currentServerOnEnd?.();
+    currentServerOnEnd = null;
   }
 }
 
@@ -133,11 +148,19 @@ export async function speakAsync(text: string, options: SpeakOptions = {}): Prom
           const url = URL.createObjectURL(blob);
           const audio = new Audio(url);
           currentServerAudio = audio;
+          currentServerOnEnd = options.onEnd ?? null;
           audio.addEventListener("ended", () => {
             URL.revokeObjectURL(url);
             if (currentServerAudio === audio) currentServerAudio = null;
+            currentServerOnEnd?.();
+            currentServerOnEnd = null;
+          });
+          audio.addEventListener("error", () => {
+            currentServerOnEnd?.();
+            currentServerOnEnd = null;
           });
           await audio.play();
+          options.onStart?.();
           return true;
         }
       }

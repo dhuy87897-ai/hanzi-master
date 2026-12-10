@@ -13,7 +13,7 @@
  * Chi nen sua file nay.
  */
 
-const BUILD_ID = "d76779b9dae3";
+const BUILD_ID = "2daff30ee29c";
 const CACHE = "hanzi-master-" + BUILD_ID;
 
 /** true o ban build tinh: khong co may chu, cac duong dan /api/ duoc tra ve "khong co". */
@@ -32,14 +32,12 @@ const SHELL = [
 
 /** File tinh duoc nap san - sinh tu .next/static. */
 const PRECACHE = [
-  "/_next/static/X_jTwHGywc90TStTtmrgX/_buildManifest.js",
-  "/_next/static/X_jTwHGywc90TStTtmrgX/_ssgManifest.js",
   "/_next/static/chunks/213-c9433bfa6b812761.js",
   "/_next/static/chunks/255-73938ce8a8eac1ad.js",
   "/_next/static/chunks/425-0d0ca5d5ffddbacb.js",
   "/_next/static/chunks/4bd1b696-c023c6e3521b1417.js",
   "/_next/static/chunks/619-ba102abea3e3d0e4.js",
-  "/_next/static/chunks/716-b835729e96ca3806.js",
+  "/_next/static/chunks/716-61dd1b145778a91f.js",
   "/_next/static/chunks/770-cd4e5a91ea6a26bd.js",
   "/_next/static/chunks/830-3c05510bf0a3fa44.js",
   "/_next/static/chunks/app/_not-found/page-a772ee0b0596071f.js",
@@ -56,14 +54,14 @@ const PRECACHE = [
   "/_next/static/chunks/app/chat/[id]/page-ca5bb6521fc221d4.js",
   "/_next/static/chunks/app/chat/page-1b9f0104987ed91d.js",
   "/_next/static/chunks/app/error-d5c57b6670a980c5.js",
-  "/_next/static/chunks/app/hsk/[level]/flashcards/page-df0023754c997f88.js",
-  "/_next/static/chunks/app/hsk/[level]/page-f49b967b7d6f7210.js",
-  "/_next/static/chunks/app/hsk/[level]/quiz/page-c759a86faacb5bcd.js",
+  "/_next/static/chunks/app/hsk/[level]/flashcards/page-efe497f6788401b3.js",
+  "/_next/static/chunks/app/hsk/[level]/page-90c301753c856c19.js",
+  "/_next/static/chunks/app/hsk/[level]/quiz/page-a9e3db02b734c6d3.js",
   "/_next/static/chunks/app/hsk/page-1b9f0104987ed91d.js",
   "/_next/static/chunks/app/layout-d91bcf199d1e9d8a.js",
   "/_next/static/chunks/app/manifest.webmanifest/route-a772ee0b0596071f.js",
   "/_next/static/chunks/app/not-found-1b9f0104987ed91d.js",
-  "/_next/static/chunks/app/notebook/page-040cbb4260e9a510.js",
+  "/_next/static/chunks/app/notebook/page-dd69a25b3413c698.js",
   "/_next/static/chunks/app/page-1b9f0104987ed91d.js",
   "/_next/static/chunks/app/progress/page-8c51361f1c363b75.js",
   "/_next/static/chunks/app/pronounce/page-902ecbc1c0d3e0c8.js",
@@ -74,7 +72,9 @@ const PRECACHE = [
   "/_next/static/chunks/pages/_error-cb2a52f75f2162e2.js",
   "/_next/static/chunks/polyfills-42372ed130431b0a.js",
   "/_next/static/chunks/webpack-2eb758dea75faf50.js",
-  "/_next/static/css/a9c4083d03a1895e.css",
+  "/_next/static/css/544520e50415ff5f.css",
+  "/_next/static/w99BQRIdh1vbouujKFsFa/_buildManifest.js",
+  "/_next/static/w99BQRIdh1vbouujKFsFa/_ssgManifest.js",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png"

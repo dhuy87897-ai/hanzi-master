@@ -13,7 +13,7 @@ Giao diện tiếng Việt, chạy mượt trên web lẫn điện thoại, ho�
 |---|---|
 | 🗣️ **Luyện giao tiếp theo tình huống** | 17 kịch bản đời sống phủ đủ 10 chủ đề (gặp gỡ, chợ, nhà hàng, hỏi đường, khách sạn, khám bệnh, gia đình, học tập, điện thoại, đặt đồ ăn, chuyển nhà, mua thuốc, họp phòng ban, đi lịch, phỏng vấn, đàm phán, khiếu nại). Có gợi ý trả lời mẫu và giải thích ngữ pháp/từ vựng inline trong chat. |
 | 🤖 **AI roleplay (tu chọn)** | Khi cấu hình khoá API, nhân viên AI đóng vai theo tình huống và trả lời linh hoạt theo câu người học nói (chữ hoặc giọng nói), kèm pinyin, nghĩa và góp ý. Không có khoá → tự dùng kịch bản có sẵn. |
-| 📚 **Ôn thi HSK 1–4** | 734 từ vựng · 121 câu mẫu · 40 điểm ngữ pháp. Duyệt từ theo cấp, lọc/tìm kiếm, bật–tắt pinyin & nghĩa, **flashcard SRS** và **bài tập trắc nghiệm** (nghĩa / nghe / điền từ / xếp câu / dịch). |
+| 📚 **Ôn thi HSK 1–4** | 734 từ vựng · 121 câu mẫu · 40 điểm ngữ pháp. Duyệt từ theo cấp, lọc/tìm kiếm, bật–tắt pinyin & nghĩa, **nút loa nghe đọc** trên từng thẻ từ và trên câu ví dụ, **flashcard SRS** và **bài tập trắc nghiệm** (nghĩa / nghe / điền từ / xếp câu / dịch). |
 | 👤 **Tài khoản & đồng bộ** | Đăng ký bằng email + mật khẩu, tiến độ lưu trên máy chủ và **tự gộp giữa các thiết bị** — học trên điện thoại rồi mở máy tính vẫn giữ nguyên. Dữ liệu SQLite nhúng, mật khẩu băm bằng scrypt, không cần dịch vụ ngoài. Cần bản có máy chủ (`npm start`). |
 | ⭐ **Sổ từ vựng** | Bấm ★ để lưu từ cần ôn, rồi luyện lại bằng thẻ ghi nhớ trong `/notebook`. Kết quả đánh giá được đẩy thẳng vào lịch SRS. |
 | 🔁 **Lặp lại ngắt quãng (SRS)** | Thuật toán SM-2 biến thể (4 mức đánh giá, ease factor, khoảng cách 1→3→7→14→30 ngày) + phiên flashcard tương tác. |
@@ -89,6 +89,7 @@ python3 scripts/e2e-edge-routes.py       # route sai, tìm kiếm biên, trang r
 python3 scripts/e2e-offline.py           # tắt mạng thật rồi tải lại từng trang
 python3 scripts/e2e-account.py           # đăng ký → học → đồng bộ → đăng nhập máy khác
 python3 scripts/e2e-account-ui.py        # trang /account: form (máy chủ) vs hướng dẫn (bản tĩnh)
+python3 scripts/e2e-tts-wordlist.py      # nút loa nghe đọc từ + câu ví dụ + flashcard
 
 # AI roleplay không cần khoá thật: mock server OpenAI-compatible
 node scripts/mock-llm.js &

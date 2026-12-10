@@ -968,3 +968,43 @@ Không có lỗi trang          OK
 
 `scripts/e2e-account-ui.py` kiểm tra **giao diện** trang `/account` ở cả hai chế độ: bản máy chủ phải có form đăng ký / đăng nhập và đăng ký được từ trình duyệt; bản tĩnh phải **không** có ô mật khẩu mà hiện hướng dẫn chạy máy chủ.
 ```
+
+## 21. Nghe đọc từ vựng (vòng bổ sung)
+
+### 21.1. Vấn đề
+
+Phần từ vựng (`/hsk/1` … `/hsk/4`) chỉ cho **đọc** chữ Hán, pinyin và nghĩa. Người học không biết cách phát âm đúng mà phải tạm mở app khác tra từ điển. Trong khi đó ở `/notebook`, `/hsk/[level]/quiz` và khung chat đã có nút đọc.
+
+### 21.2. Thay đổi
+
+| Nơi | Thay đổi |
+|---|---|
+| `src/components/hsk/WordBrowser.tsx` | Nút loa trên **từng thẻ từ** (đọc `w.zh`) + nút loa nhỏ cạnh **câu ví dụ** (đọc `w.example.zh`) |
+| `src/components/hsk/FlashcardSrs.tsx` | Nút **Nghe** và **Chậm** (tốc độ 0.5) trên thẻ đang học |
+| `src/core/speech/tts.ts` | Thêm `onStart` / `onEnd` vào `SpeakOptions` để giao diện biết lúc nào đang đọc (nút loa sáng lên rồi tắt) |
+
+Không thêm thư viện mới: dùng đúng `speakAsync()` sẵn có, nên giữ nguyên thứ tự ưu tiên **TTS máy chủ → Web Speech API**. Bản tĩnh (không máy chủ) vẫn đọc được bằng giọng sẵn có của trình duyệt.
+
+### 21.3. Chi tiết kỹ thuật cần chú ý
+
+- `speak()` đăng ký `utterance.onstart / onend / onerror`. Khi người học bấm từ khác, `speechSynthesis.cancel()` làm `onend` của lượt trước chạy → nút cũ tự tắt đèn.
+- Đường TTS máy chủ gắn `onEnd` vào sự kiện `ended` và `error` của thẻ `<audio>`; `stopSpeaking()` cũng gọi `onEnd` để không sót trạng thái "đang đọc".
+- Nút loa được gắn `aria-label` tiếng Việt (`Nghe đọc từ 我`, `Nghe câu ví dụ`) để trình đọc màn hình đọc được.
+
+### 21.4. Kiểm chứng
+
+`scripts/e2e-tts-wordlist.py` chặn **cả hai** đường phát âm rồi đối chiếu nội dung thực sự được đọc:
+
+- chặn `window.speechSynthesis.speak` (đường Web Speech)
+- bắt request `POST /api/tts` và đọc `text` trong body (đường TTS máy chủ)
+
+Kết quả trên cả 3 cấu hình: **bản máy chủ có khoá API** (đường máy chủ), **bản máy chủ không khoá** và **bản tĩnh** (đường Web Speech) — đều `KHONG CO VAN DE`.
+
+```
+Moi the tu co nut loa -> 190 the
+Bam nut loa -> phat dung tu -> [{"text": "我", "lang": "zh-CN", "rate": 1}]
+Nut loa tat danh dau sau khi doc xong
+Phat dung cau vi du -> [{"text": "我是学生。", "lang": "zh-CN", "rate": 1}]
+Flashcard phat tieng -> [{"text": "我", "lang": "zh-CN", "rate": 1}]
+Nut cham phat o toc do cham -> [{"text": "我", "lang": "zh-CN", "rate": 0.5}]
+```

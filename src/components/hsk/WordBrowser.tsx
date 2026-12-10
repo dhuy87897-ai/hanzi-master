@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Eye, EyeOff, Search, Check, Star } from "lucide-react";
+import { Eye, EyeOff, Search, Check, Star, Volume2 } from "lucide-react";
 
 import { HanziText } from "@/components/hanzi/HanziText";
 import { cn } from "@/lib/utils";
 import { searchWords } from "@/core/data";
+import { speakAsync } from "@/core/speech/tts";
 import { useProgressStore } from "@/core/store/progress";
 import type { HSKWord } from "@/core/types";
 
@@ -18,6 +19,8 @@ export function WordBrowser({ words }: { words: HSKWord[] }) {
   const [showMeaning, setShowMeaning] = useState(true);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "new" | "learned">("all");
+  /** Khoa dang danh dau "dang doc": "w:<id tu>" hoac "x:<id cau vi du>". */
+  const [speaking, setSpeaking] = useState<string | null>(null);
 
   const learned = useProgressStore((s) => s.learnedWordIds);
   const savedWordIds = useProgressStore((s) => s.savedWordIds);
@@ -34,6 +37,19 @@ export function WordBrowser({ words }: { words: HSKWord[] }) {
       return true;
     });
   }, [words, query, filter, learned]);
+
+  /** Doc mot doan tieng Trung va danh dau nut loa trong luc phat. */
+  function speak(key: string, text: string, rate = 1) {
+    setSpeaking(key);
+    void speakAsync(text, {
+      rate,
+      onStart: () => setSpeaking(key),
+      onEnd: () => setSpeaking((cur) => (cur === key ? null : cur)),
+    }).then((ok) => {
+      // Khong phat duoc (khong co giong, khong co quyen) -> bo danh dau ngay.
+      if (!ok) setSpeaking((cur) => (cur === key ? null : cur));
+    });
+  }
 
   return (
     <div>
@@ -126,10 +142,40 @@ export function WordBrowser({ words }: { words: HSKWord[] }) {
                     ) : null}
                     {showPinyin && showMeaning ? " · " : ""}
                     {showMeaning ? w.example.vi : ""}
+                    {showPinyin ? (
+                      <button
+                        onClick={() => speak(`x:${w.id}`, w.example?.zh ?? "")}
+                        aria-label="Nghe câu ví dụ"
+                        title="Nghe câu ví dụ"
+                        className={cn(
+                          "ml-1 inline-flex h-4 w-4 translate-y-0.5 items-center justify-center rounded transition-colors",
+                          speaking === `x:${w.id}`
+                            ? "text-brand-600"
+                            : "text-ink-300 hover:text-brand-500",
+                        )}
+                      >
+                        <Volume2 className="h-3 w-3" />
+                      </button>
+                    ) : null}
                   </p>
                 ) : null}
               </div>
               <div className="flex shrink-0 flex-col items-center gap-1.5">
+                <button
+                  onClick={() => speak(`w:${w.id}`, w.zh)}
+                  aria-label={"Nghe đọc từ " + w.zh}
+                  title={"Nghe đọc " + w.zh}
+                  className={cn(
+                    "flex h-7 w-7 items-center justify-center rounded-full border transition-colors",
+                    speaking === `w:${w.id}`
+                      ? "border-brand-400 bg-brand-50 text-brand-600"
+                      : "border-ink-200 text-ink-300 hover:border-brand-400 hover:text-brand-500",
+                  )}
+                >
+                  <Volume2
+                    className={cn("h-4 w-4", speaking === `w:${w.id}` && "animate-pulse")}
+                  />
+                </button>
                 <button
                   onClick={() => toggleSavedWord(w.id)}
                   aria-label="Lưu vào sổ từ"

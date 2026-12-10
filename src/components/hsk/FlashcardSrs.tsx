@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Eye, RotateCcw, ChevronRight, CheckCircle2 } from "lucide-react";
+import { Eye, RotateCcw, ChevronRight, CheckCircle2, Volume2 } from "lucide-react";
 
 import { ProgressBar, Surface } from "@/components/ui/Surface";
 import { useProgressStore } from "@/core/store/progress";
+import { speakAsync } from "@/core/speech/tts";
 import { getDueCards } from "@/core/srs/spaced-repetition";
 import type { HSKWord, ReviewGrade } from "@/core/types";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,8 @@ export function FlashcardSrs({ words }: { words: HSKWord[] }) {
   const [revealed, setRevealed] = useState(false);
   const [reviewedCount, setReviewedCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
+  /** true khi dang phat am tu hien tai. */
+  const [speaking, setSpeaking] = useState(false);
 
   const deck = useMemo(() => {
     const byId = new Map(words.map((w) => [w.id, w]));
@@ -42,6 +45,18 @@ export function FlashcardSrs({ words }: { words: HSKWord[] }) {
   }, [words, srsCards, learnedWordIds]);
 
   const current = deck[0];
+
+  /** Doc tu hien tai, danh dau nut loa trong luc phat. */
+  function speak(text: string, rate_ = 1) {
+    setSpeaking(true);
+    void speakAsync(text, {
+      rate: rate_,
+      onStart: () => setSpeaking(true),
+      onEnd: () => setSpeaking(false),
+    }).then((ok) => {
+      if (!ok) setSpeaking(false);
+    });
+  }
 
   function rate(grade: ReviewGrade) {
     if (!current) return;
@@ -92,6 +107,31 @@ export function FlashcardSrs({ words }: { words: HSKWord[] }) {
             HSK {current.level}
           </span>
           <p className="hanzi mt-4 text-5xl font-medium text-ink-900">{current.zh}</p>
+
+          <div className="mt-3 flex justify-center gap-2">
+            <button
+              onClick={() => speak(current.zh)}
+              aria-label={"Nghe đọc từ " + current.zh}
+              title={"Nghe đọc " + current.zh}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                speaking
+                  ? "border-brand-400 bg-brand-50 text-brand-600"
+                  : "border-ink-200 text-ink-500 hover:border-brand-300 hover:text-brand-600",
+              )}
+            >
+              <Volume2 className={cn("h-3.5 w-3.5", speaking && "animate-pulse")} />
+              {speaking ? "Đang đọc…" : "Nghe"}
+            </button>
+            <button
+              onClick={() => speak(current.zh, 0.5)}
+              aria-label="Nghe chậm"
+              title="Nghe chậm"
+              className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 px-3 py-1.5 text-xs font-medium text-ink-500 transition-colors hover:border-brand-300 hover:text-brand-600"
+            >
+              Chậm
+            </button>
+          </div>
 
           {revealed ? (
             <div className="mt-3 space-y-1">
