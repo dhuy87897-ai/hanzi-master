@@ -10,7 +10,7 @@
  *
  * Dung: node scripts/build-static.mjs
  */
-import { cpSync, existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -78,5 +78,31 @@ rmSync(out, { recursive: true, force: true });
 cpSync(join(tmp, "out"), out, { recursive: true });
 cpSync(join(tmp, "public", "sw.js"), join(out, "sw.js"), { force: true });
 rmSync(tmp, { recursive: true, force: true });
+
+// --- Shim chuyen huong dau "/" -------------------------------------------
+// Host tinh (link web) tra "index.html" cho moi duong dan khong co dau "/" cuoi,
+// nen /hsk/1 se ra trang chu thay vi danh sach tu. File export dung dang thu muc
+// (/hsk/1/index.html) nen can them script nho vao index.html de tu chuyen huong
+// sang dang co dau "/" -> host tra dung trang.
+const indexFile = join(out, "index.html");
+if (existsSync(indexFile)) {
+  const html = readFileSync(indexFile, "utf8");
+  const shim = [
+    "<script>",
+    "/* Hanzi Master: host tinh tra index.html cho duong dan khong co dau '/' cuoi. */",
+    "(function(){",
+    "  var p = location.pathname;",
+    "  if (p === '/' || p.charAt(p.length - 1) === '/') return;",
+    "  var seg = p.split('/').pop();",
+    "  if (seg.indexOf('.') !== -1) return;",
+    "  location.replace(p + '/' + location.search + location.hash);",
+    "})();",
+    "</script>",
+  ].join("\n");
+  if (!html.includes("Hanzi Master: host tinh tra index.html")) {
+    writeFileSync(indexFile, html.replace("</head>", shim + "\n</head>"));
+    console.log("[static] da them shim chuyen huong dau '/' cho index.html");
+  }
+}
 
 console.log("[static] xong — ket qua nam trong out/");
