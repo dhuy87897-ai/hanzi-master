@@ -14,7 +14,9 @@ export function ServiceWorkerRegistrar() {
     const register = () => {
       // updateViaCache: "none" -> luon kiem tra ban moi cua sw.js, nen ban phat hanh
       // moi duoc ap dung ngay (cache cu bi thay the bang cache moi).
-      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {
+      // BASE: khi app chay o duong dan con (vd GitHub Pages) sw.js nam cung duong dan.
+      const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+      navigator.serviceWorker.register(base + "/sw.js", { updateViaCache: "none" }).catch(() => {
         // Dang ky that bai khong chan dung dung app
       });
     };

@@ -10,6 +10,13 @@ import type { NextConfig } from "next";
  */
 const isExport = process.env.NEXT_OUTPUT === "export";
 
+/**
+ * Tien to duong dan (vi du "/hanzi-master" khi phuc vu tren GitHub Pages
+ * o duong dan con). De trong o ban mac dinh -> app chay o goc ten miền.
+ * Chi dung o ban build tinh (bieu tuong export).
+ */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // better-sqlite3 la module native: phai de Next khong dong goi vao bundle.
@@ -25,6 +32,7 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true },
       }
     : {}),
+  ...(basePath ? { basePath, assetPrefix: basePath } : {}),
 };
 
 export default nextConfig;

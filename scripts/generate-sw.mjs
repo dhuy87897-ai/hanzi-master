@@ -26,6 +26,9 @@ const outputPath = join(publicDir, "sw.js");
 /** Ban build tinh: duong dan dang thu muc ("/chat/") cho moi host tinh. */
 const isExport = process.env.NEXT_OUTPUT === "export";
 
+/** Tien to duong dan khi app phuc vu o duong dan con (vd GitHub Pages). */
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 /** Duyet tat ca file trong thu muc (bo qua file an). */
 function walk(dir) {
   if (!statSync(dir, { throwIfNoEntry: false })) return [];
@@ -44,13 +47,13 @@ const assets = [];
 
 if (statSync(staticDir, { throwIfNoEntry: false })) {
   for (const file of walk(staticDir)) {
-    assets.push("/_next/static/" + relative(staticDir, file).split(sep).join("/"));
+    assets.push(base + "/_next/static/" + relative(staticDir, file).split(sep).join("/"));
   }
 }
 
 // File tinh trong public (icon, manifest...) - bo qua sw.js de tranh tu tham chieu
 for (const file of walk(publicDir)) {
-  const rel = "/" + relative(publicDir, file).split(sep).join("/");
+  const rel = base + "/" + relative(publicDir, file).split(sep).join("/");
   if (rel === "/sw.js") continue;
   assets.push(rel);
 }
@@ -60,9 +63,9 @@ const buildId = createHash("sha256").update(assets.join("\n")).digest("hex").sli
 
 const shellPaths = ["/chat", "/hsk", "/notebook", "/pronounce", "/progress"];
 const shell = [
-  "/",
-  ...shellPaths.map((p) => (isExport ? p + "/" : p)),
-  "/icons/icon-192.png",
+  base + "/",
+  ...shellPaths.map((p) => base + (isExport ? p + "/" : p)),
+  base + "/icons/icon-192.png",
 ];
 
 const template = readFileSync(templatePath, "utf8");

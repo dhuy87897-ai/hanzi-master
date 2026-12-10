@@ -17,7 +17,10 @@ import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const tmp = join(root, ".static-build");
-const out = join(root, "out");
+/** Thu muc ket qua. Mac dinh "out/"; dung STATIC_OUT_DIR cho ban GitHub Pages. */
+const out = process.env.STATIC_OUT_DIR
+  ? join(root, process.env.STATIC_OUT_DIR)
+  : join(root, "out");
 
 const COPY = [
   "src",
@@ -33,7 +36,12 @@ const COPY = [
   "vitest.config.ts",
 ];
 
-console.log("[static] chuan bi ban sao chep…");
+console.log(
+  "[static] chuan bi ban sao chep" +
+    (process.env.NEXT_PUBLIC_BASE_PATH
+      ? " (basePath: " + process.env.NEXT_PUBLIC_BASE_PATH + ")"
+      : "") + "…",
+);
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp, { recursive: true });
 
