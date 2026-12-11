@@ -32,7 +32,7 @@ Giao diện tiếng Việt, chạy mượt trên web lẫn điện thoại, ho�
 
 ## 🚀 Chạy ngay
 
-> Yêu cầu: **Node.js 20+**. Không cần API key để chạy toàn bộ tính năng hiện có.
+> Yêu cầu: **Node.js 22+** (bản máy chủ dùng SQLite nhúng nên cần Node 22 trở lên). Bản web tĩnh chạy được trên mọi trình duyệt hiện đại. Không cần API key để chạy toàn bộ tính năng hiện có.
 
 `@bash
 # 0. Lấy mã nguồn

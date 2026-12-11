@@ -2,6 +2,9 @@
   "name": "hanzi-master",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "description": "Hanzi Master - Hoc tieng Trung giao tiep + on thi HSK 1-4 + cham phat am real-time",
   "scripts": {
     "dev": "next dev",
