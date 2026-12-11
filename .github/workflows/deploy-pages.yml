@@ -1,0 +1,85 @@
+name: Deploy Pages
+
+# Tu dong day ban build tinh len nhanh gh-pages khi push vao main.
+# Pages phuc vu tu nhanh gh-pages (nguon hien tai) nen khong can doi cau hinh Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai Node 22
+        uses: actions/setup-node@v4
+        with:
+          # Node 22: better-sqlite3 (phu thuoc native) yeu cau Node >= 22.
+          node-version: "22"
+          cache: npm
+
+      - name: Cai phu thuoc
+        run: npm ci
+
+      - name: Tinh tien to duong dan va link live
+        id: base
+        run: |
+          repo="${{ github.event.repository.name }}"
+          owner="${{ github.event.repository.owner.login }}"
+          # Trang o cap nguoi dung (ten repo = <owner>.github.io) phuc vu o goc ten mien
+          # -> khong co tien to. Duong dan con (du an) -> them /<ten-repo>.
+          if [ "$repo" = "$owner.github.io" ]; then
+            echo "base=" >> "$GITHUB_OUTPUT"
+            echo "url=https://$owner.github.io/" >> "$GITHUB_OUTPUT"
+          else
+            echo "base=/$repo" >> "$GITHUB_OUTPUT"
+            echo "url=https://$owner.github.io/$repo/" >> "$GITHUB_OUTPUT"
+          fi
+          echo "base=${{ steps.base.outputs.base }} url=${{ steps.base.outputs.url }}"
+
+      - name: Build ban tinh
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.base.outputs.base }}
+        run: npm run build:static
+
+      - name: Day len nhanh gh-pages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf "$RUNNER_TEMP/pages"
+          mkdir -p "$RUNNER_TEMP/pages"
+          cp -r out/. "$RUNNER_TEMP/pages/"
+          # .nojekyll: tat Jekyll de thu muc _next duoc phuc vu
+          touch "$RUNNER_TEMP/pages/.nojekyll"
+          cd "$RUNNER_TEMP/pages"
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy Pages: ${GITHUB_SHA}"
+          git push --force \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:refs/heads/gh-pages
+
+      - name: Kiem tra trang live
+        env:
+          URL: ${{ steps.base.outputs.url }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code="$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$URL" || true)"
+            echo "  lan $i: $code $URL"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "Khong truy cap duoc $URL"
+          exit 1
