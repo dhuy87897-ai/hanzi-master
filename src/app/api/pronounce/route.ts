@@ -7,12 +7,17 @@
 
 import { NextResponse } from "next/server";
 
+import { RATE_LIMITS, limitByIp } from "@/server/rate-limit";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
+  const blocked = limitByIp(request, "pronounce", RATE_LIMITS.ai);
+  if (blocked) return blocked;
+
   const apiKey = process.env.AZURE_SPEECH_KEY;
   const region = process.env.AZURE_SPEECH_REGION;
 

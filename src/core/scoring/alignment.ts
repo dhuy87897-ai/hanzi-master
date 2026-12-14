@@ -13,6 +13,7 @@
 
 import { detectTone, similarity, stripTones } from "@/lib/pinyin";
 import { splitPinyinSyllables } from "@/lib/pinyin_syllables";
+import type { SandhiRule } from "./sandhi";
 
 /** Mot am tiet cua cau chuan. */
 export interface TargetSyllable {
@@ -23,8 +24,12 @@ export interface TargetSyllable {
   py: string;
   /** Pinyin khong dau. */
   plain: string;
-  /** Thanh dieu mong doi (1-4, 0 = thanh nhe). */
+  /** Thanh dieu mong doi (1-4, 0 = thanh nhe), da tinh bien dieu. */
   tone: number;
+  /** Thanh goc theo tu dien, chi co khi khac `tone` do bien dieu. */
+  dictTone?: number;
+  /** Luat bien dieu da ap dung (neu co). */
+  sandhi?: SandhiRule;
 }
 
 /** Mot am tiet nhan dien duoc tu giong noi. */
