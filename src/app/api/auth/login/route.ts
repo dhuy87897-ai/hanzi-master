@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { authenticate } from "@/server/accounts";
+import { authenticate, normalizeEmail } from "@/server/accounts";
+import { RATE_LIMITS, hit, limitByIp, tooManyRequests } from "@/server/rate-limit";
 import { createSession, isSecure, setSessionCookie } from "@/server/sessions";
 
 /** Dang nhap bang email + mat khau. */
 export async function POST(req: NextRequest) {
+  const blocked = limitByIp(req, "login", RATE_LIMITS.loginIp);
+  if (blocked) return blocked;
+
   let body: { email?: string; password?: string };
   try {
     body = (await req.json()) as typeof body;
@@ -18,6 +22,10 @@ export async function POST(req: NextRequest) {
   if (!email || !password) {
     return NextResponse.json({ error: "Vui lòng nhập email và mật khẩu." }, { status: 400 });
   }
+
+  // Gioi han theo email: chan do mat khau mot tai khoan tu nhieu IP khac nhau.
+  const perEmail = hit(`login-email:${normalizeEmail(email)}`, RATE_LIMITS.loginEmail);
+  if (!perEmail.ok) return tooManyRequests(perEmail.retryAfterSec);
 
   const user = authenticate(email, password);
   if (!user) {

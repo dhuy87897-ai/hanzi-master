@@ -7,6 +7,8 @@
 
 import { NextResponse } from "next/server";
 
+import { RATE_LIMITS, limitByIp } from "@/server/rate-limit";
+
 import { getScenario } from "@/core/data";
 import { buildSystemPrompt } from "@/core/chat/roleplay";
 
@@ -33,6 +35,9 @@ interface TurnInput {
 }
 
 export async function POST(request: Request) {
+  const blocked = limitByIp(request, "roleplay", RATE_LIMITS.ai);
+  if (blocked) return blocked;
+
   let body: {
     scenarioId?: string;
     userText?: string;

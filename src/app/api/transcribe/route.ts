@@ -8,6 +8,8 @@
 
 import { NextResponse } from "next/server";
 
+import { RATE_LIMITS, limitByIp } from "@/server/rate-limit";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -26,6 +28,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const blocked = limitByIp(request, "transcribe", RATE_LIMITS.ai);
+  if (blocked) return blocked;
+
   let form: FormData;
   try {
     form = await request.formData();

@@ -7,6 +7,7 @@ import type { AudioSyllable } from "@/core/audio/segment";
 import type { PitchPoint } from "@/core/types";
 import { classifyTone, type ToneResult } from "@/core/audio/tone";
 import { similarity } from "@/lib/pinyin";
+import { sandhiExplanation } from "./sandhi";
 import {
   alignSyllables,
   type RecognizedSyllable,
@@ -38,9 +39,11 @@ function accuracyFromSimilarity(sim: number): number {
 }
 
 /** Diem thanh dieu: 1 neu dung, 0.5 neu dung phan dinh, 0 neu sai. */
-function toneSimilarity(expected: number, actual: number | null): number {
+function toneSimilarity(expected: number, actual: number | null, dictTone?: number): number {
   if (actual === null) return 0;
   if (expected === actual) return 1;
+  // Doc dung thanh goc nhung quen bien dieu: dung mot phan.
+  if (dictTone !== undefined && actual === dictTone) return 0.5;
   // Thanh nhe linh hoat hon: doc thanh nhe sai cung bi chap nhan mot phan
   if (expected === 0) return 0.6;
   if (actual === 0) return 0.35;
@@ -121,7 +124,7 @@ export function scorePronunciation(input: ScoreInput): PronunciationResult {
     }
 
     const sim = textAvailable ? similarity(t.plain, recognized.plain) : 1;
-    const toneSim = toneSimilarity(expectedTone, detectedTone);
+    const toneSim = toneSimilarity(expectedTone, detectedTone, t.dictTone);
     const pitchScore = Math.round(toneSim * 100);
 
     let verdict: SyllableVerdict;
@@ -164,7 +167,11 @@ export function scorePronunciation(input: ScoreInput): PronunciationResult {
       const issue = `Sai thanh điệu ở “${t.zh}”: cần thanh ${expectedTone}, bạn đọc thanh ${detectedTone}.`;
       syllables[syllables.length - 1].issue = issue;
       issues.push(issue);
-      tips.push(`“${t.zh}” đọc thanh ${expectedTone} — hãy nhấn mạnh thanh ${expectedTone} (${toneHint(expectedTone)}).`);
+      tips.push(
+        t.sandhi && detectedTone === t.dictTone
+          ? sandhiExplanation(t.sandhi, t.zh)
+          : `“${t.zh}” đọc thanh ${expectedTone} — hãy nhấn mạnh thanh ${expectedTone} (${toneHint(expectedTone)}).`,
+      );
     }
   }
 

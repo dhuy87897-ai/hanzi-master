@@ -2,10 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { createUser, isValidEmail } from "@/server/accounts";
+import { RATE_LIMITS, limitByIp } from "@/server/rate-limit";
 import { createSession, isSecure, setSessionCookie } from "@/server/sessions";
 
 /** Tao tai khoan moi + dang nhap ngay (dat cookie phien). */
 export async function POST(req: NextRequest) {
+  const blocked = limitByIp(req, "signup", RATE_LIMITS.signup);
+  if (blocked) return blocked;
+
   let body: { email?: string; password?: string; name?: string };
   try {
     body = (await req.json()) as typeof body;
